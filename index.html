@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>روال | برنامه‌ریز روزانه</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f2;
+      --surface: #fff;
+      --ink: #1c2d26;
+      --muted: #56685e;
+      --line: #dce5dc;
+      --accent: #214f40;
+      --accent-dark: #143b2e;
+      --tint: #eaf3eb;
+      --lime: #ddf3ae;
+      font: 16px/1.65 'Segoe UI', Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, input { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #49876d; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    h1, h2, p { margin: 0; }
+    h2 { font-size: 1.06rem; }
+    .shell { max-width: 1032px; margin: auto; padding: 32px 28px 56px; }
+    .top, .brand, .calendar-top, .section-head, .section-title {
+      display: flex;
+      align-items: center;
+    }
+    .top, .calendar-top, .section-head { justify-content: space-between; gap: 12px; }
+    .top { min-height: 48px; margin-bottom: 22px; }
+    .brand { gap: 11px; }
+    .brand strong { display: block; font-size: 1.28rem; line-height: 1.1; }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; }
+    .mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      background: var(--lime);
+      color: var(--accent-dark);
+    }
+    .mark::before { content: ''; width: 18px; height: 17px; border: 1.6px solid currentColor; border-radius: 4px; }
+    .mark::after { content: ''; position: absolute; width: 17px; border-top: 1.6px solid currentColor; top: 18px; }
+    .primary, .plain, .danger {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 6px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: .88rem;
+    }
+    .plain:hover { background: var(--tint); border-color: #b6cabc; }
+    .primary, .danger { padding-inline: 16px; border-color: transparent; background: var(--accent); color: #fff; font-weight: 650; }
+    .primary:hover { background: var(--accent-dark); }
+    .danger { background: #9c3e42; }
+    .danger:hover { background: #802c33; }
+    .new-task { display: flex; align-items: center; gap: 7px; }
+    .plus { font-size: 1.25rem; font-weight: 400; line-height: 1; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(174px, 232px);
+      align-items: center;
+      gap: 26px;
+      min-height: 192px;
+      padding: clamp(24px, 4vw, 37px);
+      border-radius: 25px;
+      background: linear-gradient(120deg, #17382c, #245142);
+      color: #fff;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: repeating-radial-gradient(circle at 8% 125%, transparent 0 25px, #d6f1bc27 26px 27px, transparent 28px 40px);
+      mask-image: linear-gradient(90deg, #000, transparent 49%);
+    }
+    .hero-label { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; color: var(--lime); font-size: .82rem; }
+    .hero-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    h1 { font-size: clamp(1.42rem, 3.75vw, 2.45rem); line-height: 1.4; font-weight: 700; }
+    .subtitle { margin-top: 7px; text-align: right; color: #d2e3d8; font-size: .9rem; }
+    .progress { padding: 15px; border: 1px solid #ccedd349; border-radius: 15px; background: #142f29a6; }
+    .progress label { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #fff; }
+    .progress output { color: var(--lime); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    progress { width: 100%; height: 6px; display: block; margin-top: 10px; appearance: none; border: 0; border-radius: 10px; background: #4a665a; }
+    progress::-webkit-progress-bar { background: #4a665a; border-radius: 10px; }
+    progress::-webkit-progress-value { background: var(--lime); border-radius: 10px; }
+    progress::-moz-progress-bar { background: var(--lime); border-radius: 10px; }
+    .calendar { margin: 24px 0; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+    .nav { display: flex; gap: 6px; }
+    .arrow { direction: ltr; min-width: 40px; padding-inline: 6px; font-size: 1.28rem; line-height: 1; }
+    .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+    .day { display: grid; position: relative; justify-items: center; align-content: center; gap: 3px; min-height: 72px; padding: 7px 0 11px; color: var(--muted); border: 1px solid transparent; border-radius: 12px; background: var(--paper); font-size: .77rem; }
+    .day b { color: var(--ink); font-size: 1.27rem; line-height: 1.3; }
+    .day:hover { border-color: #9eb9a7; background: var(--tint); }
+    .day[aria-pressed="true"], .day[aria-pressed="true"] b { background: var(--accent); color: white; }
+    .day[aria-current="date"]::after { content: ''; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+    .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .panel { min-width: 0; min-height: 208px; padding: 17px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
+    .section-title { gap: 9px; }
+    .count { background: var(--paper); color: var(--muted); min-width: 29px; padding: 1px 5px; text-align: center; border-radius: 8px; font-size: .88rem; font-weight: 650; }
+    .status-icon, .empty-icon { display: grid; place-items: center; flex: none; border-radius: 9px; }
+    .status-icon { width: 31px; height: 31px; background: #f6f1e4; color: #795826; }
+    .status-icon::before, .empty-icon::before { content: ''; width: 11px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; }
+    .done-icon, .done-count { background: var(--tint); color: var(--accent); }
+    .done-icon::before, .empty-done::before { width: 10px; height: 5px; border: solid currentColor; border-width: 0 0 1.7px 1.7px; border-radius: 0; transform: translateY(-1px) rotate(-45deg); }
+    .empty { display: grid; justify-items: center; gap: 8px; margin-top: 15px; padding: 19px 8px; border-radius: 12px; background: #f8faf7; text-align: center; color: var(--muted); font-size: .88rem; }
+    .empty-icon { width: 32px; height: 32px; background: var(--tint); color: var(--accent); }
+    .task-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .task { display: flex; align-items: start; gap: 5px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .task label { flex: 1; min-width: 0; display: flex; align-items: start; gap: 9px; cursor: pointer; color: var(--ink); padding-block: 4px; }
+    .task input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+    .task-title { display: block; font-size: .95rem; overflow-wrap: anywhere; }
+    .task-time { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    #done-list .task-title { text-decoration: line-through; color: var(--muted); }
+    .task button { min-height: 32px; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 2px 6px; font-size: .76rem; }
+    .task button:hover { color: var(--accent-dark); background: var(--tint); }
+    dialog { width: 420px; max-width: calc(100% - 28px); padding: 23px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--surface); box-shadow: 0 18px 70px #112c2933; }
+    dialog::backdrop { background: #15271e69; }
+    dialog p { overflow-wrap: anywhere; }
+    .dialog-date { color: var(--muted); font-size: .83rem; margin-top: 4px; }
+    #delete-description { margin-top: 7px; }
+    form { display: grid; gap: 13px; margin-top: 16px; }
+    label { display: grid; gap: 5px; color: var(--muted); font-size: .86rem; }
+    .time-fields, .form-actions { display: flex; gap: 8px; }
+    .time-fields > label { flex: 1; min-width: 0; }
+    .schedule { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .schedule legend { padding: 0; margin-bottom: 5px; font-size: .83rem; font-weight: 650; }
+    .form-actions { justify-content: end; }
+    input { min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--paper); }
+    input[type="time"] { direction: ltr; text-align: center; }
+    .error { color: #922f41; font-size: .88rem; }
+    #storage-error { margin: 12px 0; }
+    @media (max-width: 620px) {
+      .shell { padding: 17px 12px 35px; }
+      .top { margin-bottom: 16px; }
+      .mark { width: 40px; height: 40px; }
+      .mark::after { top: 17px; }
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 17px; min-height: 0; border-radius: 20px; padding: 21px 17px; }
+      .hero::after { mask-image: linear-gradient(90deg, #000, transparent 65%); }
+      .progress { padding: 10px 13px; }
+      .calendar { margin: 14px 0; padding: 10px; border-radius: 15px; }
+      .calendar h2 { font-size: .9rem; }
+      .nav { gap: 3px; }
+      .nav button { min-width: 34px; min-height: 36px; padding-inline: 6px; }
+      .days { gap: 3px; }
+      .day { min-height: 61px; font-size: .64rem; border-radius: 8px; }
+      .day b { font-size: 1.07rem; }
+      .board { grid-template-columns: 1fr; gap: 10px; }
+      .panel { min-height: 0; padding: 13px; border-radius: 15px; }
+      .task button { min-height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div><strong>روال</strong><small>برنامه‌ریز روزانه</small></div>
+      </div>
+      <button class="primary new-task" type="button" id="new-task"><span class="plus" aria-hidden="true">+</span> افزودن کار</button>
+    </header>
+    <section class="hero" aria-labelledby="selected-date">
+      <div>
+        <p class="hero-label" id="day-context">امروز</p>
+        <h1 id="selected-date" aria-live="polite"></h1>
+        <p class="subtitle" id="gregorian-date" lang="en" dir="ltr"></p>
+      </div>
+      <div class="progress">
+        <label for="progress"><span>پیشرفت روز</span><output id="progress-label"></output></label>
+        <progress id="progress" max="1" value="0"></progress>
+      </div>
+    </section>
+    <p id="storage-error" class="error" role="alert" hidden></p>
+    <section class="calendar" aria-labelledby="calendar-title">
+      <div class="calendar-top">
+        <h2 id="calendar-title"></h2>
+        <div class="nav">
+          <button type="button" class="plain arrow" id="previous" aria-label="هفتهٔ قبل">›</button>
+          <button type="button" class="plain" id="today">امروز</button>
+          <button type="button" class="plain arrow" id="next" aria-label="هفتهٔ بعد">‹</button>
+        </div>
+      </div>
+      <div class="days" id="days"></div>
+    </section>
+    <div class="board">
+      <section class="panel" aria-labelledby="pending-title">
+        <div class="section-head">
+          <div class="section-title"><span class="status-icon" aria-hidden="true"></span><h2 id="pending-title">کارهای انجام‌نشده</h2></div>
+          <span class="count" id="pending-count"></span>
+        </div>
+        <ul class="task-list" id="pending-list"></ul>
+        <p class="empty" id="pending-empty"><span class="empty-icon" aria-hidden="true"></span><span id="pending-empty-text"></span></p>
+      </section>
+      <section class="panel" aria-labelledby="done-title">
+        <div class="section-head">
+          <div class="section-title"><span class="status-icon done-icon" aria-hidden="true"></span><h2 id="done-title">کارهای انجام‌شده</h2></div>
+          <span class="count done-count" id="done-count"></span>
+        </div>
+        <ul class="task-list" id="done-list"></ul>
+        <p class="empty" id="done-empty"><span class="empty-icon empty-done" aria-hidden="true"></span>هنوز کاری انجام نشده است.</p>
+      </section>
+    </div>
+  </main>
+  <dialog id="task-dialog" aria-labelledby="form-title" aria-describedby="form-date">
+    <h2 id="form-title">کار جدید</h2>
+    <p class="dialog-date" id="form-date"></p>
+    <form id="task-form">
+      <label for="title">عنوان کار
+        <input id="title" type="text" placeholder="مثلاً مطالعهٔ درس" maxlength="160" required autofocus>
+      </label>
+      <fieldset class="schedule">
+        <legend>بازهٔ زمانی (اختیاری)</legend>
+        <div class="time-fields">
+          <label for="start">ساعت شروع <input id="start" type="time"></label>
+          <label for="end">ساعت پایان <input id="end" type="time"></label>
+        </div>
+      </fieldset>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="plain" type="button" id="cancel">لغو</button>
+        <button class="primary" type="submit" id="save">افزودن کار</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title">حذف کار</h2>
+    <p id="delete-description"></p>
+    <form method="dialog" class="form-actions">
+      <button class="plain" value="cancel" autofocus>لغو</button>
+      <button class="danger" value="delete">حذف کار</button>
+    </form>
+  </dialog>
+  <script>
+    'use strict';
+
+    const storageKey = 'fa-daily-planner:v1';
+    const byId = (id) => document.getElementById(id);
+    const number = new Intl.NumberFormat('fa-IR');
+    const fullDate = new Intl.DateTimeFormat('fa-IR', {
+      calendar: 'persian', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    const monthYear = new Intl.DateTimeFormat('fa-IR', { calendar: 'persian', month: 'long', year: 'numeric' });
+    const dayNumber = new Intl.DateTimeFormat('fa-IR', { calendar: 'persian', day: 'numeric' });
+    const weekday = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' });
+    const gregorian = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' });
+    const form = byId('task-form');
+    const taskDialog = byId('task-dialog');
+    const addButton = byId('new-task');
+    const title = byId('title');
+    const start = byId('start');
+    const end = byId('end');
+    const dialog = byId('delete-dialog');
+    let selectedDay = new Date();
+    let editedId = null;
+    let deletedId = null;
+    let tasks = [];
+
+    function showStorageError() {
+      const notice = byId('storage-error');
+      notice.textContent = 'دسترسی به حافظهٔ مرورگر ممکن نیست. تغییرات این صفحه ممکن است پس از بستن آن از دست بروند.';
+      notice.hidden = false;
+    }
+
+    function readTasks(value) {
+      const parsed = JSON.parse(value ?? '[]');
+      if (!Array.isArray(parsed)) throw new TypeError('Expected an array of tasks');
+      return parsed;
+    }
+
+    try {
+      tasks = readTasks(localStorage.getItem(storageKey));
+    } catch {
+      showStorageError();
+    }
+
+    function updateTasks(change) {
+      let updated;
+      try {
+        updated = change(readTasks(localStorage.getItem(storageKey)));
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+      } catch {
+        showStorageError();
+      }
+      tasks = updated ?? change(tasks);
+      renderTasks();
+    }
+
+    function dateKey(date) {
+      return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+        .map((part) => String(part).padStart(2, '0')).join('-');
+    }
+
+    function offsetDay(date, offset) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
+    }
+
+    function dateParts(formatter, date) {
+      return Object.fromEntries(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
+    }
+
+    function formatDate(date) {
+      const { weekday, day, month, year } = dateParts(fullDate, date);
+      return weekday + '، ' + day + ' ' + month + ' ' + year;
+    }
+
+    function formatMonth(date) {
+      const { month, year } = dateParts(monthYear, date);
+      return month + ' ' + year;
+    }
+
+    function selectDay(date, focusDay = false) {
+      resetForm();
+      selectedDay = date;
+      renderCalendar(focusDay);
+      renderTasks();
+    }
+
+    function renderCalendar(focusDay = false) {
+      const firstDay = offsetDay(selectedDay, -((selectedDay.getDay() + 1) % 7));
+      const firstMonth = formatMonth(firstDay);
+      const lastMonth = formatMonth(offsetDay(firstDay, 6));
+      byId('calendar-title').textContent = firstMonth === lastMonth ? firstMonth : firstMonth + ' تا ' + lastMonth;
+      byId('selected-date').textContent = formatDate(selectedDay);
+      byId('gregorian-date').textContent = gregorian.format(selectedDay);
+      const todayKey = dateKey(new Date());
+      const chosenKey = dateKey(selectedDay);
+      byId('day-context').hidden = chosenKey !== todayKey;
+      const days = byId('days');
+      days.replaceChildren();
+      for (let index = 0; index < 7; index += 1) {
+        const date = offsetDay(firstDay, index);
+        const key = dateKey(date);
+        const button = document.createElement('button');
+        const day = document.createElement('span');
+        const dayOfMonth = document.createElement('b');
+        button.type = 'button';
+        button.className = 'day';
+        button.setAttribute('aria-label', formatDate(date));
+        button.setAttribute('aria-pressed', String(key === chosenKey));
+        if (key === todayKey) button.setAttribute('aria-current', 'date');
+        day.textContent = weekday.format(date);
+        dayOfMonth.textContent = dayNumber.format(date);
+        button.append(day, dayOfMonth);
+        button.addEventListener('click', () => selectDay(date, true));
+        days.append(button);
+        if (key === chosenKey && focusDay) button.focus();
+      }
+    }
+
+    function formatTime(value) {
+      return value.replace(/[0-9]/g, (digit) => number.format(Number(digit)));
+    }
+
+    function taskButton(text, task, action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.setAttribute('aria-label', text + ' «' + task.title + '»');
+      button.addEventListener('click', action);
+      return button;
+    }
+
+    function renderList(name, items) {
+      const list = byId(name + '-list');
+      list.replaceChildren();
+      byId(name + '-count').textContent = number.format(items.length);
+      byId(name + '-empty').hidden = items.length > 0;
+      for (const task of items) {
+        const row = document.createElement('li');
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        const details = document.createElement('span');
+        const taskTitle = document.createElement('span');
+        row.className = 'task';
+        checkbox.type = 'checkbox';
+        checkbox.id = 'status-' + task.id;
+        checkbox.checked = task.done;
+        checkbox.addEventListener('change', () => {
+          updateTasks((items) => items.map((item) =>
+            item.id === task.id ? { ...item, done: checkbox.checked } : item));
+          byId(checkbox.id)?.focus();
+        });
+        taskTitle.className = 'task-title';
+        taskTitle.textContent = task.title;
+        details.append(taskTitle);
+        if (task.start && task.end) {
+          const time = document.createElement('span');
+          time.className = 'task-time';
+          time.textContent = formatTime(task.start) + ' تا ' + formatTime(task.end);
+          details.append(time);
+        }
+        label.append(checkbox, details);
+        row.append(label, taskButton('ویرایش', task, () => editTask(task)), taskButton('حذف', task, () => {
+          deletedId = task.id;
+          byId('delete-description').textContent = '«' + task.title + '» حذف شود؟';
+          dialog.showModal();
+        }));
+        list.append(row);
+      }
+    }
+
+    function renderTasks() {
+      const items = tasks.filter((task) => task.date === dateKey(selectedDay))
+        .sort((a, b) => (a.start || '24:00').localeCompare(b.start || '24:00'));
+      const done = items.filter((task) => task.done);
+      renderList('pending', items.filter((task) => !task.done));
+      renderList('done', done);
+      byId('pending-empty-text').textContent = items.length
+        ? 'همهٔ کارهای این روز انجام شده‌اند.'
+        : 'برای این روز کاری ثبت نشده است.';
+      byId('progress').max = items.length || 1;
+      byId('progress').value = done.length;
+      byId('progress-label').textContent = number.format(done.length) + ' از ' + number.format(items.length);
+    }
+
+    function showFormError(message = '') {
+      const error = byId('form-error');
+      error.textContent = message;
+      error.hidden = !message;
+    }
+
+    function resetForm() {
+      editedId = null;
+      form.reset();
+      showFormError();
+      byId('form-title').textContent = 'کار جدید';
+      byId('save').textContent = 'افزودن کار';
+    }
+
+    function openTaskForm() {
+      byId('form-date').textContent = formatDate(selectedDay);
+      taskDialog.showModal();
+      title.focus();
+    }
+
+    function closeTaskForm() {
+      taskDialog.close();
+      resetForm();
+    }
+
+    function editTask(task) {
+      editedId = task.id;
+      title.value = task.title;
+      start.value = task.start;
+      end.value = task.end;
+      showFormError();
+      byId('form-title').textContent = 'ویرایش کار';
+      byId('save').textContent = 'ذخیرهٔ تغییرات';
+      openTaskForm();
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!title.value.trim()) {
+        showFormError('عنوان کار را وارد کن.');
+        title.focus();
+        return;
+      }
+      if (Boolean(start.value) !== Boolean(end.value)) {
+        showFormError('برای بازهٔ زمانی، هر دو ساعت را وارد کن.');
+        (start.value ? end : start).focus();
+        return;
+      }
+      if (start.value && start.value >= end.value) {
+        showFormError('ساعت پایان باید بعد از ساعت شروع و در همان روز باشد.');
+        end.focus();
+        return;
+      }
+      const fields = { title: title.value.trim(), start: start.value, end: end.value };
+      const idToEdit = editedId;
+      if (idToEdit !== null) {
+        updateTasks((items) => items.map((task) => task.id === idToEdit ? { ...task, ...fields } : task));
+      } else {
+        const id = crypto.randomUUID?.() ?? Date.now() + '-' + Math.random().toString(36).slice(2);
+        const task = { ...fields, id, date: dateKey(selectedDay), done: false };
+        updateTasks((items) => [...items, task]);
+      }
+      closeTaskForm();
+      (byId('status-' + idToEdit) ?? addButton).focus();
+    });
+
+    dialog.querySelector('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const id = deletedId;
+      deletedId = null;
+      dialog.close();
+      if (event.submitter?.value === 'delete' && id !== null) {
+        if (editedId === id) resetForm();
+        updateTasks((items) => items.filter((task) => task.id !== id));
+        addButton.focus();
+      }
+    });
+
+    addButton.addEventListener('click', () => {
+      resetForm();
+      openTaskForm();
+    });
+    byId('cancel').addEventListener('click', closeTaskForm);
+    taskDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeTaskForm();
+    });
+    byId('previous').addEventListener('click', () => selectDay(offsetDay(selectedDay, -7)));
+    byId('next').addEventListener('click', () => selectDay(offsetDay(selectedDay, 7)));
+    byId('today').addEventListener('click', () => selectDay(new Date()));
+    window.addEventListener('storage', (event) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      try {
+        tasks = readTasks(event.newValue);
+        if (editedId !== null && !tasks.some((task) => task.id === editedId)) {
+          closeTaskForm();
+          addButton.focus();
+        }
+        renderTasks();
+      } catch {
+        showStorageError();
+      }
+    });
+
+    renderCalendar();
+    renderTasks();
+  </script>
+</body>
+</html>
